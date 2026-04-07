@@ -1,0 +1,484 @@
+{
+  "version": "1.0.0",
+  "nodes": [
+    {
+      "id": "main_text",
+      "type": "TextParameter",
+      "label": "Your Text",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "value": {
+          "type": "literal",
+          "value": "BARTHOLOMEW CHRISTOPHER"
+        }
+      }
+    },
+    {
+      "id": "font_style",
+      "type": "EnumParameter",
+      "label": "Font Style",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "value": {
+          "type": "literal",
+          "value": "modern"
+        }
+      }
+    },
+    {
+      "id": "base_color",
+      "type": "ColorParameter",
+      "label": "Background Color",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "value": {
+          "type": "literal",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "text_color",
+      "type": "ColorParameter",
+      "label": "Text Color",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "value": {
+          "type": "literal",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "base_thickness",
+      "type": "NumberParameter",
+      "label": "Base Thickness (mm)",
+      "skillTier": 2,
+      "zoneId": "",
+      "bindings": {
+        "value": {
+          "type": "literal",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "text_depth",
+      "type": "NumberParameter",
+      "label": "Text Depth (mm)",
+      "skillTier": 2,
+      "zoneId": "",
+      "bindings": {
+        "value": {
+          "type": "literal",
+          "value": 1.5
+        }
+      }
+    },
+    {
+      "id": "plate_height",
+      "type": "NumberParameter",
+      "label": "Plate Height (mm)",
+      "skillTier": 1,
+      "zoneId": "",
+      "bindings": {
+        "value": {
+          "type": "literal",
+          "value": 25
+        }
+      }
+    },
+    {
+      "id": "padding",
+      "type": "NumberParameter",
+      "label": "Padding (mm)",
+      "skillTier": 2,
+      "zoneId": "",
+      "bindings": {
+        "value": {
+          "type": "literal",
+          "value": 8
+        }
+      }
+    },
+    {
+      "id": "font_size",
+      "type": "NumberParameter",
+      "label": "Font Size (mm)",
+      "skillTier": 1,
+      "zoneId": "",
+      "bindings": {
+        "value": {
+          "type": "literal",
+          "value": 10
+        }
+      }
+    },
+    {
+      "id": "text_measure",
+      "type": "MeasureTextNode",
+      "label": "text_measure",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "text": {
+          "type": "connection",
+          "source": "main_text",
+          "port": "output"
+        },
+        "fontSize": {
+          "type": "connection",
+          "source": "font_size",
+          "port": "output"
+        },
+        "fontFamily": {
+          "type": "literal",
+          "value": "Arial"
+        }
+      }
+    },
+    {
+      "id": "plate_width_calc",
+      "type": "ExpressionNode",
+      "label": "plate_width_calc",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "a": {
+          "type": "connection",
+          "source": "text_measure",
+          "port": "width"
+        },
+        "b": {
+          "type": "connection",
+          "source": "padding",
+          "port": "output"
+        },
+        "c": {
+          "type": "literal",
+          "value": 0
+        },
+        "d": {
+          "type": "literal",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "plate_width_clamp",
+      "type": "ConstraintClamp",
+      "label": "plate_width_clamp",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "value": {
+          "type": "expression",
+          "expr": "node.text_measure.width + node.padding.output * 2"
+        },
+        "min": {
+          "type": "literal",
+          "value": 30
+        },
+        "max": {
+          "type": "expression",
+          "expr": "printer.bed_x - 20"
+        }
+      }
+    },
+    {
+      "id": "base_shape",
+      "type": "RoundedRectangle",
+      "label": "base_shape",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "width": {
+          "type": "expression",
+          "expr": "node.plate_width_clamp.output"
+        },
+        "height": {
+          "type": "expression",
+          "expr": "node.plate_height.output"
+        },
+        "cornerRadius": {
+          "type": "expression",
+          "expr": "node.base_thickness.output * 0.5"
+        }
+      }
+    },
+    {
+      "id": "base_extrude",
+      "type": "Extrude",
+      "label": "base_extrude",
+      "skillTier": 0,
+      "zoneId": "base",
+      "bindings": {
+        "depth": {
+          "type": "expression",
+          "expr": "node.base_thickness.output"
+        },
+        "zoneId": {
+          "type": "literal",
+          "value": "base"
+        },
+        "profile": {
+          "type": "connection",
+          "source": "base_shape",
+          "port": "output"
+        }
+      }
+    },
+    {
+      "id": "text_paths",
+      "type": "TextToPath",
+      "label": "text_paths",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "text": {
+          "type": "connection",
+          "source": "main_text",
+          "port": "output"
+        },
+        "fontSize": {
+          "type": "connection",
+          "source": "font_size",
+          "port": "output"
+        },
+        "fontFamily": {
+          "type": "literal",
+          "value": "Arial"
+        }
+      }
+    },
+    {
+      "id": "text_extrude",
+      "type": "Extrude",
+      "label": "text_extrude",
+      "skillTier": 0,
+      "zoneId": "text",
+      "bindings": {
+        "depth": {
+          "type": "expression",
+          "expr": "node.text_depth.output"
+        },
+        "zoneId": {
+          "type": "literal",
+          "value": "text"
+        },
+        "profile": {
+          "type": "connection",
+          "source": "text_paths",
+          "port": "output"
+        }
+      }
+    },
+    {
+      "id": "text_position",
+      "type": "Transform",
+      "label": "text_position",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "translateX": {
+          "type": "expression",
+          "expr": "-(node.text_paths.width / 2)"
+        },
+        "translateY": {
+          "type": "expression",
+          "expr": "-(node.text_paths.height / 2)"
+        },
+        "translateZ": {
+          "type": "expression",
+          "expr": "node.base_thickness.output"
+        },
+        "scaleX": {
+          "type": "literal",
+          "value": 1
+        },
+        "scaleY": {
+          "type": "literal",
+          "value": 1
+        },
+        "scaleZ": {
+          "type": "literal",
+          "value": 1
+        },
+        "geometry": {
+          "type": "connection",
+          "source": "text_extrude",
+          "port": "output"
+        }
+      }
+    },
+    {
+      "id": "final_union",
+      "type": "BooleanUnion",
+      "label": "final_union",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "a": {
+          "type": "connection",
+          "source": "base_extrude",
+          "port": "output"
+        },
+        "b": {
+          "type": "connection",
+          "source": "text_position",
+          "port": "output"
+        }
+      }
+    },
+    {
+      "id": "filament_assign",
+      "type": "FilamentAssign",
+      "label": "filament_assign",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "geometry": {
+          "type": "connection",
+          "source": "final_union",
+          "port": "output"
+        },
+        "zones": {
+          "type": "literal",
+          "value": {
+            "base": 0,
+            "text": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "measure",
+      "type": "MeasureNode",
+      "label": "measure",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "geometry": {
+          "type": "connection",
+          "source": "filament_assign",
+          "port": "output"
+        }
+      }
+    },
+    {
+      "id": "print_estimate",
+      "type": "PrintEstimate",
+      "label": "print_estimate",
+      "skillTier": 0,
+      "zoneId": "",
+      "bindings": {
+        "zoneCount": {
+          "type": "connection",
+          "source": "filament_assign",
+          "port": "zoneCount"
+        },
+        "geometry": {
+          "type": "connection",
+          "source": "filament_assign",
+          "port": "output"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "main_text",
+      "sourcePort": "output",
+      "target": "text_measure",
+      "targetPort": "text"
+    },
+    {
+      "source": "font_size",
+      "sourcePort": "output",
+      "target": "text_measure",
+      "targetPort": "fontSize"
+    },
+    {
+      "source": "text_measure",
+      "sourcePort": "width",
+      "target": "plate_width_calc",
+      "targetPort": "a"
+    },
+    {
+      "source": "padding",
+      "sourcePort": "output",
+      "target": "plate_width_calc",
+      "targetPort": "b"
+    },
+    {
+      "source": "base_shape",
+      "sourcePort": "output",
+      "target": "base_extrude",
+      "targetPort": "profile"
+    },
+    {
+      "source": "main_text",
+      "sourcePort": "output",
+      "target": "text_paths",
+      "targetPort": "text"
+    },
+    {
+      "source": "font_size",
+      "sourcePort": "output",
+      "target": "text_paths",
+      "targetPort": "fontSize"
+    },
+    {
+      "source": "text_paths",
+      "sourcePort": "output",
+      "target": "text_extrude",
+      "targetPort": "profile"
+    },
+    {
+      "source": "text_extrude",
+      "sourcePort": "output",
+      "target": "text_position",
+      "targetPort": "geometry"
+    },
+    {
+      "source": "base_extrude",
+      "sourcePort": "output",
+      "target": "final_union",
+      "targetPort": "a"
+    },
+    {
+      "source": "text_position",
+      "sourcePort": "output",
+      "target": "final_union",
+      "targetPort": "b"
+    },
+    {
+      "source": "final_union",
+      "sourcePort": "output",
+      "target": "filament_assign",
+      "targetPort": "geometry"
+    },
+    {
+      "source": "filament_assign",
+      "sourcePort": "output",
+      "target": "measure",
+      "targetPort": "geometry"
+    },
+    {
+      "source": "filament_assign",
+      "sourcePort": "output",
+      "target": "print_estimate",
+      "targetPort": "geometry"
+    },
+    {
+      "source": "filament_assign",
+      "sourcePort": "zoneCount",
+      "target": "print_estimate",
+      "targetPort": "zoneCount"
+    }
+  ]
+}

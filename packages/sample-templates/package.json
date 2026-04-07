@@ -1,0 +1,13 @@
+{
+  "name": "@matterpainter/sample-templates",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@matterpainter/engine-core": "*",
+    "@matterpainter/template-schema": "*"
+  }
+}

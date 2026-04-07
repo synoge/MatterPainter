@@ -1,0 +1,16 @@
+{
+  "name": "@matterpainter/engine-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@matterpainter/backend-contracts": "*",
+    "@matterpainter/engine-core": "*",
+    "@matterpainter/export-3mf": "*",
+    "@matterpainter/sample-templates": "*",
+    "@matterpainter/template-schema": "*"
+  }
+}

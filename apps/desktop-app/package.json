@@ -1,0 +1,33 @@
+{
+  "name": "@matterpainter/desktop-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "cross-env MATTERPAINTER_DEV_SERVER_URL=http://127.0.0.1:5173 concurrently -k \"vite --host 127.0.0.1 --strictPort\" \"wait-on http://127.0.0.1:5173 && electron .\"",
+    "build": "vite build",
+    "start": "electron ."
+  },
+  "dependencies": {
+    "@matterpainter/backend-contracts": "*",
+    "@matterpainter/engine-worker": "*",
+    "@matterpainter/printer-connect": "*",
+    "@matterpainter/sample-templates": "*",
+    "@matterpainter/slicer-bridge": "*",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.174.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^35.1.5",
+    "vite": "^6.2.6",
+    "wait-on": "^8.0.3"
+  }
+}
